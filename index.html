@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cronograma Acadêmico • SENAI CETIQT</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+body{font-family:Inter,sans-serif;margin:0;background:#f1f4f8}
+header{background:#003366;color:#fff;text-align:center;padding:20px}
+.container{max-width:1200px;margin:30px auto;padding:20px}
+.card{background:#fff;padding:25px;border-radius:12px;box-shadow:0 10px 25px rgba(0,0,0,.08)}
+input,button{padding:10px;border-radius:6px}
+input{width:100%;border:1px solid #ccc;margin:10px 0 20px}
+.botoes{display:flex;gap:10px;flex-wrap:wrap}
+button{border:none;color:#fff;font-weight:600;cursor:pointer}
+.gerar{background:#ff6600}
+.limpar{background:#7f8c8d}
+.excel{background:#1d6f42}
+.voltar{background:#003366}
+table{width:100%;border-collapse:collapse;margin-top:20px;font-size:13px}
+th{background:#003366;color:#fff;padding:10px}
+td{padding:8px;border-bottom:1px solid #ddd}
+tr:nth-child(even){background:#f8f9fb}
+footer{text-align:center;padding:25px;color:#666}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>SENAI CETIQT</h1>
+<p>Pós-Graduação em Produto de Moda</p>
+</header>
+
+<div class="container">
+<div class="card">
+
+<label>Data de início do curso</label>
+<input type="date" id="dataInicio">
+
+<div class="botoes">
+<button class="gerar" onclick="gerarCronograma()">Gerar Cronograma</button>
+<button class="limpar" onclick="limparTabela()">Limpar</button>
+<button class="excel" onclick="exportarExcel()">Exportar Excel</button>
+<button class="voltar" onclick="voltarPagina()">Voltar</button>
+</div>
+
+<table id="tabela">
+<thead>
+<tr>
+<th>Disciplina</th>
+<th>Carga Horária</th>
+<th>Duração</th>
+<th>Início</th>
+<th>Término</th>
+</tr>
+</thead>
+<tbody></tbody>
+</table>
+
+</div>
+</div>
+
+<footer>
+Sistema de Planejamento Acadêmico • SENAI CETIQT<br>
+Desenvolvido por <strong>Matheus Damica Rodrigues Conceição</strong>
+</footer>
+
+<script>
+
+const disciplinas = [
+
+["Métodos de Design de Moda",30],
+["Projeto I (Aula 01)",2],
+["Pesquisa de Mercado e Tendências de Moda",16],
+["Pesquisa de Comportamento e Consumo",16],
+["Projeto I",24],
+
+["Materiais Têxteis e Acabamentos",22],
+["Ergonomia e Antropometria",22],
+["Projeto II (Aula 01)",2],
+["Análise de Interpretação da Forma",22],
+["Cor Aplicada ao Design de Moda",22],
+["Representação Técnica do Vestuário",22],
+["Planejamento Estratégico de Coleção",30],
+["Projeto II",36],
+
+["Princípios de Gestão e Negócios de Moda",30],
+["Economia Criativa e Modelo de Negócios",16],
+["Projeto III",36]
+
+];
+
+const cargaTotal = 344;
+
+// 344h ÷ 6h semanais = 57,3 semanas
+// 57,3 x 7 ≈ 401 dias
+
+const duracaoCursoDias = 401;
+
+function formatarData(data){
+
+const dia = String(data.getDate()).padStart(2,'0');
+const mes = String(data.getMonth()+1).padStart(2,'0');
+const ano = data.getFullYear();
+
+return `${dia}/${mes}/${ano}`;
+
+}
+
+function gerarCronograma(){
+
+const dataInicioInput = document.getElementById("dataInicio").value;
+
+if(!dataInicioInput){
+alert("Selecione a data de início.");
+return;
+}
+
+// CORREÇÃO DO BUG DE FUSO HORÁRIO
+const [ano, mes, dia] = dataInicioInput.split('-');
+
+let dataAtual = new Date(
+Number(ano),
+Number(mes)-1,
+Number(dia)
+);
+
+const tbody = document.querySelector("#tabela tbody");
+tbody.innerHTML = "";
+
+disciplinas.forEach(disc=>{
+
+let dias = Math.round(
+(disc[1] / cargaTotal) * duracaoCursoDias
+);
+
+if(dias < 1) dias = 1;
+
+const inicio = new Date(dataAtual);
+
+const fim = new Date(dataAtual);
+fim.setDate(fim.getDate() + dias);
+
+tbody.innerHTML += `
+<tr>
+<td>${disc[0]}</td>
+<td>${disc[1]}h</td>
+<td>${dias} dias</td>
+<td>${formatarData(inicio)}</td>
+<td>${formatarData(fim)}</td>
+</tr>
+`;
+
+dataAtual = new Date(fim);
+dataAtual.setDate(dataAtual.getDate()+1);
+
+});
+
+}
+
+function limparTabela(){
+document.querySelector("#tabela tbody").innerHTML="";
+document.getElementById("dataInicio").value="";
+}
+
+function exportarExcel(){
+
+const tabela = document.getElementById("tabela").outerHTML;
+
+const blob = new Blob(
+['\ufeff', tabela],
+{type:'application/vnd.ms-excel'}
+);
+
+const url = URL.createObjectURL(blob);
+
+const a = document.createElement("a");
+a.href = url;
+a.download = "cronograma_produto_de_moda.xls";
+a.click();
+
+URL.revokeObjectURL(url);
+
+}
+
+function voltarPagina(){
+
+window.location.href =
+"https://matheuscetiqt.github.io/Paginainicialcronogramadeaula/";
+
+}
+
+</script>
+
+</body>
+</html>
